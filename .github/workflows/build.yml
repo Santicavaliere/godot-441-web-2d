@@ -1,0 +1,35 @@
+name: Compilar Godot 4.4.1 Web 2D
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código fuente de Godot 4.4.1
+        uses: actions/checkout@v4
+        with:
+          repository: godotengine/godot
+          ref: 4.4.1-stable
+          fetch-depth: 1
+
+      - name: Instalar SCons
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y scons
+
+      - name: Instalar Emscripten 3.1.64
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.64
+
+      - name: Compilar plantilla Web 2D (sin 3D ni threads)
+        run: |
+          scons platform=web target=template_release threads=no dlink_enabled=no disable_3d=yes optimize=size lto=full module_openxr_enabled=no module_webxr_enabled=no module_mobile_vr_enabled=no module_gltf_enabled=no module_enet_enabled=no module_webrtc_enabled=no module_multiplayer_enabled=no -j$(nproc)
+
+      - name: Subir plantilla compilada (.zip)
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-4.4.1-web-2d-template
+          path: bin/*.zip
